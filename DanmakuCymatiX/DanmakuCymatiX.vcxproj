@@ -138,12 +138,14 @@
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="SonicCore.cpp" />
     <ClCompile Include="StochasticEngine.cpp" />
+    <ClCompile Include="WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DanmakuPipeline.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="SonicCore.h" />
     <ClInclude Include="StochasticEngine.h" />
+    <ClInclude Include="WindowManager.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="DanmakuCS.hlsl">
