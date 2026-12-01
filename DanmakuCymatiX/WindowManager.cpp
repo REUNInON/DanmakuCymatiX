@@ -3,85 +3,80 @@
 
 bool WindowManager::Initialize(const WindowConfig& config)
 {
-	// 1. Start the SDL video subsystem.
-	// Only video (window) subsystem is needed. Audio, gamepad etc. might get added later. 
+	// 0. Check initialization
+    if (m_isInitialized)
+        return true;
+
+	// 1. Initialize SDL video subsystem
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
     {
-        std::cerr << "[ERROR] SDL Video Initialization Failed: " << SDL_GetError() << "\n";
+        std::cerr << "[ERROR] SDL_InitSubSystem(VIDEO) failed: " << SDL_GetError() << "\n";
         return false;
     }
-
-	// 2. Create the SDL window with the specified configuration.
-    m_window = SDL_CreateWindow
-    (
-        config.title.c_str(),
-        config.width,
-        config.height,
-		SDL_WINDOW_RESIZABLE // Window can be resized while running.
-    );
-
+    
+	// 2. Create the window according to WindowConfig
+    m_window = SDL_CreateWindow(config.title.c_str(), config.width, config.height, 0);
     if (!m_window)
     {
-        std::cerr << "[ERROR] SDL Window Creation Failed: " << SDL_GetError() << "\n";
+        std::cerr << "[ERROR] SDL_CreateWindow failed: " << SDL_GetError() << "\n";
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
         return false;
     }
 
     m_width = config.width;
     m_height = config.height;
     m_shouldClose = false;
+    m_isInitialized = true;
 
     return true;
 }
 
 void WindowManager::Shutdown()
 {
+	// 0. Check initialization
+    if (!m_isInitialized)
+        return;
+
+	// 1. Destroy the SDL window and clean up SDL video subsystem
     if (m_window)
     {
         SDL_DestroyWindow(m_window);
         m_window = nullptr;
     }
 
-    // Yalnzca bizim başlattığımız alt sistemi kapat
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
+
+    m_width = 0;
+    m_height = 0;
+    m_shouldClose = false;
+    m_isInitialized = false;
 }
 
-void WindowManager::ProcessEvents()
+void WindowManager::HandleEvent(const SDL_Event& event)
 {
-    SDL_Event event;
-
-    // İletim sisteminden gelen tm mesajlar kuyruktan çek
-    while (SDL_PollEvent(&event))
+	// Handle window close events to set the shouldClose flag
+    switch (event.type)
     {
-        switch (event.type)
-        {
-        case SDL_EVENT_QUIT:
-            // Penceredeki 'X' tuuna basld
-            m_shouldClose = true;
-            break;
+    case SDL_EVENT_QUIT:
+    case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+        m_shouldClose = true;
+        break;
 
-        case SDL_EVENT_WINDOW_RESIZED:
-            // Ekran yeniden boyutlandnda boyutlar gncelle
-            // (leride Renderer'daki Swapchain'i gncellemek iin bir event frlatacaz)
-            m_width = event.window.data1;
-            m_height = event.window.data2;
-            break;
-
-            // TODO: Klavye ve Mouse (Input) eventleri buraya decek,
-            // bunlar InputHandler sfna paslayacaoz.
-        }
+    default:
+        break;
     }
 }
 
-void WindowManager::GetSize(int& width, int& height) const
-{
-    width = m_width;
-    height = m_height;
-}
-
+/// <summary>
+/// Window handle for windows.
+/// </summary>
+/// <returns></returns>
 HWND WindowManager::GetWindowHandle() const
 {
-    // SDL3'ün yeni Properties API'si. Platform bamsz pencereden
-    // dorudan Windows'a zel HWND değerini gvenle ekmemizi salar.
+    if (!m_window)
+        return nullptr;
+
+	// Retrieve the native window handle (HWND) from the SDL window
     SDL_PropertiesID props = SDL_GetWindowProperties(m_window);
-    return (HWND)SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+    return static_cast<HWND>(SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
 }

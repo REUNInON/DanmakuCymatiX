@@ -65,10 +65,10 @@ private:
 	std::mt19937 m_rng; // Mersenne Twister random number generator
 
 	// MARKOV MATRIX & STATES
-	int currentState; // Current state for Markov Chain
+	int m_currentState = 0; // Current state for Markov Chain
 	static constexpr std::array<std::array<float, 3>, 3> m_transitionMatrix =
 	{{
-		{0.70f, 0.20f, 0.05f},
+		{0.70f, 0.25f, 0.05f},
 		{0.10f, 0.60f, 0.30f},
 		{0.20f, 0.30f, 0.50f}
 	}};

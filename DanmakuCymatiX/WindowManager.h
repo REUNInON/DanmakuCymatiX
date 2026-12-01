@@ -1,17 +1,18 @@
 #pragma once
+#pragma comment(lib, "SDL3.lib")
 
 #include <string>
 #include <SDL3/SDL.h>
-#include <windows.h>
 
-/***
- * Window Configuration Struct
- ***/
+// Forward declaration for the native window handle type (platform-specific)
+struct HWND__;
+using HWND = HWND__*;
+
 struct WindowConfig
 {
-    std::string title = "Danmaku CymatiX Project";
-    int width = 1600;
-    int height = 900;
+    std::string title = "Danmaku CymatiX"; // GAME TITLE
+    int width = 1600; // GAME WINDOW WIDTH
+    int height = 1600; // GAME WINDOW HEIGHT
 };
 
 class WindowManager
@@ -20,25 +21,28 @@ public:
     WindowManager() = default;
     ~WindowManager() { Shutdown(); }
 
-    bool Initialize(const WindowConfig& config = WindowConfig());
+	// Prevent copying to ensure only one instance of WindowManager exists.
+    WindowManager(const WindowManager&) = delete;
+    WindowManager& operator=(const WindowManager&) = delete;
 
+	// INITIALIZATION WITH CONFIG AND SHUTDOWN
+    bool Initialize(const WindowConfig& config = WindowConfig());
     void Shutdown();
 
-    // OS Event Listener
-    void ProcessEvents();
+	// Handle SDL events: 
+    void HandleEvent(const SDL_Event& event);
 
-	// Signal to the main loop that the window should close
     bool ShouldClose() const { return m_shouldClose; }
-
-	// Return window size
-    void GetSize(int& width, int& height) const;
-
-	// DX12 Window Handle Getter for SwapChain Creation
     HWND GetWindowHandle() const;
+	SDL_Window* GetSDLWindow() const { return m_window; } // FOR DEAR IMGUI
+
+    int Width() const { return m_width; }
+    int Height() const { return m_height; }
 
 private:
     SDL_Window* m_window = nullptr;
     int m_width = 0;
     int m_height = 0;
     bool m_shouldClose = false;
+    bool m_isInitialized = false;
 };
