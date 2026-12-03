@@ -13,6 +13,8 @@ struct WindowConfig
     std::string title = "Danmaku CymatiX"; // GAME TITLE
     int width = 1600; // GAME WINDOW WIDTH
     int height = 1600; // GAME WINDOW HEIGHT
+
+	// TODO: Consider adding high DPI support.
 };
 
 class WindowManager

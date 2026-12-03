@@ -68,7 +68,7 @@ void WindowManager::HandleEvent(const SDL_Event& event)
 }
 
 /// <summary>
-/// Window handle for windows.
+/// Native window handle for Windows.
 /// </summary>
 /// <returns></returns>
 HWND WindowManager::GetWindowHandle() const
